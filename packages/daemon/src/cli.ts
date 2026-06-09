@@ -69,8 +69,10 @@ function installMcpConfig() {
 
   const mcpServers = (existing['mcpServers'] as Record<string, unknown> | undefined) ?? {}
   mcpServers['kanbos'] = {
+    type: 'stdio',
     command: process.execPath,
     args: [require.resolve('@kanbos/mcp-server')],
+    env: {},
   }
   existing['mcpServers'] = mcpServers
 
