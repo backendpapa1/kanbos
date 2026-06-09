@@ -52,46 +52,59 @@ Commands:
 function installMcpConfig() {
   const { join } = require('path')
   const { homedir } = require('os')
-  const { readFileSync, writeFileSync, mkdirSync } = require('fs')
+  const { readFileSync, writeFileSync, mkdirSync, existsSync } = require('fs')
+  const { spawnSync } = require('child_process')
 
-  const p = platform()
-  // Claude Code CLI reads ~/.claude.json on all platforms.
-  // On macOS, also write to claude_desktop_config.json for Claude Desktop app.
-  const claudeCodeConfig = join(homedir(), '.claude.json')
-  const desktopConfig =
-    p === 'darwin'
-      ? join(homedir(), 'Library', 'Application Support', 'Claude', 'claude_desktop_config.json')
-      : null
-  const configPath = claudeCodeConfig
+  const mcpServerPath = require.resolve('@kanbos/mcp-server')
 
-  let existing: Record<string, unknown> = {}
-  try { existing = JSON.parse(readFileSync(configPath, 'utf8')) } catch { /* new file */ }
+  // Prefer delegating to `claude mcp add` — it respects CLAUDE_CONFIG_DIR
+  // and handles all scope/format details automatically.
+  const claudeResult = spawnSync(
+    'claude',
+    ['mcp', 'add', '--scope', 'user', '--transport', 'stdio', 'kanbos', '--', process.execPath, mcpServerPath],
+    { encoding: 'utf8', env: process.env }
+  )
 
-  const mcpServers = (existing['mcpServers'] as Record<string, unknown> | undefined) ?? {}
-  mcpServers['kanbos'] = {
-    type: 'stdio',
-    command: process.execPath,
-    args: [require.resolve('@kanbos/mcp-server')],
-    env: {},
+  if (claudeResult.status === 0) {
+    console.log('✓ MCP server registered in Claude Code config')
+    console.log('  Restart Claude Code to activate kanbos tools')
+  } else {
+    // Fallback: write directly to the config file claude reads.
+    // Respects CLAUDE_CONFIG_DIR if set (same logic claude itself uses).
+    const configDir = process.env['CLAUDE_CONFIG_DIR'] ?? homedir()
+    const configPath = join(configDir, '.claude.json')
+
+    let existing: Record<string, unknown> = {}
+    try { existing = JSON.parse(readFileSync(configPath, 'utf8')) } catch { /* new file */ }
+
+    const mcpServers = (existing['mcpServers'] as Record<string, unknown> | undefined) ?? {}
+    mcpServers['kanbos'] = {
+      type: 'stdio',
+      command: process.execPath,
+      args: [mcpServerPath],
+      env: {},
+    }
+    existing['mcpServers'] = mcpServers
+
+    mkdirSync(configDir, { recursive: true })
+    writeFileSync(configPath, JSON.stringify(existing, null, 2))
+    console.log('✓ MCP server registered in Claude Code config (fallback write)')
+    console.log('  Restart Claude Code to activate kanbos tools')
   }
-  existing['mcpServers'] = mcpServers
-
-  mkdirSync(require('path').dirname(configPath), { recursive: true })
-  writeFileSync(configPath, JSON.stringify(existing, null, 2))
 
   // Also write to Claude Desktop config on macOS
-  if (desktopConfig) {
+  if (platform() === 'darwin') {
+    const desktopConfig = join(
+      homedir(), 'Library', 'Application Support', 'Claude', 'claude_desktop_config.json'
+    )
     let desktop: Record<string, unknown> = {}
     try { desktop = JSON.parse(readFileSync(desktopConfig, 'utf8')) } catch { /* new file */ }
     const dServers = (desktop['mcpServers'] as Record<string, unknown> | undefined) ?? {}
-    dServers['kanbos'] = mcpServers['kanbos']
+    dServers['kanbos'] = { command: process.execPath, args: [mcpServerPath] }
     desktop['mcpServers'] = dServers
-    mkdirSync(require('path').dirname(desktopConfig), { recursive: true })
+    mkdirSync(join(homedir(), 'Library', 'Application Support', 'Claude'), { recursive: true })
     writeFileSync(desktopConfig, JSON.stringify(desktop, null, 2))
   }
-
-  console.log('✓ MCP server registered in Claude config')
-  console.log('  Restart Claude Code to activate kanbos tools')
 }
 
 main().catch((err) => { console.error(err); process.exit(1) })
