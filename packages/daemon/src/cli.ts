@@ -55,10 +55,14 @@ function installMcpConfig() {
   const { readFileSync, writeFileSync, mkdirSync } = require('fs')
 
   const p = platform()
-  const configPath =
+  // Claude Code CLI reads ~/.claude.json on all platforms.
+  // On macOS, also write to claude_desktop_config.json for Claude Desktop app.
+  const claudeCodeConfig = join(homedir(), '.claude.json')
+  const desktopConfig =
     p === 'darwin'
       ? join(homedir(), 'Library', 'Application Support', 'Claude', 'claude_desktop_config.json')
-      : join(homedir(), '.config', 'claude', 'claude_desktop_config.json')
+      : null
+  const configPath = claudeCodeConfig
 
   let existing: Record<string, unknown> = {}
   try { existing = JSON.parse(readFileSync(configPath, 'utf8')) } catch { /* new file */ }
@@ -72,6 +76,18 @@ function installMcpConfig() {
 
   mkdirSync(require('path').dirname(configPath), { recursive: true })
   writeFileSync(configPath, JSON.stringify(existing, null, 2))
+
+  // Also write to Claude Desktop config on macOS
+  if (desktopConfig) {
+    let desktop: Record<string, unknown> = {}
+    try { desktop = JSON.parse(readFileSync(desktopConfig, 'utf8')) } catch { /* new file */ }
+    const dServers = (desktop['mcpServers'] as Record<string, unknown> | undefined) ?? {}
+    dServers['kanbos'] = mcpServers['kanbos']
+    desktop['mcpServers'] = dServers
+    mkdirSync(require('path').dirname(desktopConfig), { recursive: true })
+    writeFileSync(desktopConfig, JSON.stringify(desktop, null, 2))
+  }
+
   console.log('✓ MCP server registered in Claude config')
   console.log('  Restart Claude Code to activate kanbos tools')
 }
