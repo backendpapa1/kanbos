@@ -1,6 +1,6 @@
 {
   "name": "@kanbos/daemon",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Local board daemon for kanbos — always-on SQLite + HTTP/WebSocket server with live React board",
   "license": "MIT",
   "main": "./dist/index.js",

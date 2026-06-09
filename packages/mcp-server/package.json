@@ -1,6 +1,6 @@
 {
   "name": "@kanbos/mcp-server",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "MCP server for kanbos — gives Claude Code 14 tools to manage a live local kanban board",
   "license": "MIT",
   "main": "./dist/index.js",
@@ -19,7 +19,7 @@
   },
   "dependencies": {
     "@kanbos/shared": "^0.1.0",
-    "@modelcontextprotocol/sdk": "^1.0.0",
+    "@modelcontextprotocol/sdk": "1.6.0",
     "better-sqlite3": "^11.0.0",
     "nanoid": "^5.0.0",
     "zod": "^3.23.0"
