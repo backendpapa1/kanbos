@@ -1,0 +1,18 @@
+{
+  "name": "kanbos-mcp",
+  "private": true,
+  "scripts": {
+    "build": "pnpm --filter @kanbos/shared build && pnpm --filter @kanbos/daemon build && pnpm --filter @kanbos/mcp-server build && pnpm --filter @kanbos/board-ui build",
+    "dev:daemon": "pnpm --filter @kanbos/daemon dev",
+    "dev:ui": "pnpm --filter @kanbos/board-ui dev",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "eslint 'packages/*/src/**/*.{ts,tsx}'"
+  },
+  "devDependencies": {
+    "@typescript-eslint/eslint-plugin": "^8.0.0",
+    "@typescript-eslint/parser": "^8.0.0",
+    "eslint": "^9.0.0",
+    "prettier": "^3.3.0",
+    "typescript": "^5.5.0"
+  }
+}

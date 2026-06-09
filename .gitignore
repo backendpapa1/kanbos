@@ -1,0 +1,7 @@
+node_modules/
+dist/
+*.js.map
+*.tsbuildinfo
+.kanban/
+dev-plan
+prd.md
