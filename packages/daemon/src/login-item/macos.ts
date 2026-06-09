@@ -11,7 +11,7 @@ const LABEL = 'com.kanbos.daemon'
 
 function buildPlist(): string {
   const nodePath = process.execPath
-  const daemonPath = require.resolve('../index')
+  const daemonPath = join(__dirname, 'index.js')
   return `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">

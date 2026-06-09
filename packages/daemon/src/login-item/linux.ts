@@ -10,7 +10,7 @@ const SERVICE_PATH = join(SERVICE_DIR, 'kanbos-daemon.service')
 
 function buildService(): string {
   const nodePath = process.execPath
-  const daemonPath = require.resolve('../index')
+  const daemonPath = join(__dirname, 'index.js')
   const path = process.env['PATH'] ?? '/usr/local/bin:/usr/bin:/bin'
   return `[Unit]
 Description=Kanbos Board Daemon
